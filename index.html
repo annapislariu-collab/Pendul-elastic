@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Pendul Elastic / Elastic Pendulum</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    gap: 30px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+p {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+canvas {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.controls {
+    width: 300px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+input[type=number],
+input[type=range] {
+    width: 100%;
+    margin-top: 4px;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Pendul Elastic / Elastic Pendulum</h1>
+    <p>Mișcare oscilatorie a unui pendul cu arc / Oscillatory motion of a spring pendulum</p>
+    <canvas id="canvas" width="500" height="500"></canvas>
+</div>
+
+<div class="controls">
+    <h3>Pendul Elastic</h3>
+
+    <label>Masa m:
+        <input id="m" type="number" value="1" step="0.1">
+    </label>
+
+    <label>Constanta elastică k:
+        <input id="k" type="number" value="20" step="1">
+    </label>
+
+    <label>Lungime naturală L₀:
+        <input id="L0" type="number" value="150">
+    </label>
+
+    <label>Gravitație g:
+        <input id="g" type="number" value="9.81" step="0.1">
+    </label>
+
+    <label>Amortizare:
+        <input id="damping" type="range" min="0" max="0.1" step="0.005" value="0.02">
+    </label>
+
+    <label>Unghi inițial (°):
+        <input id="theta0" type="number" value="20">
+    </label>
+
+    <label>Alungire inițială:
+        <input id="x0" type="number" value="20">
+    </label>
+
+    <button onclick="reset()">Reset</button>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let m, k, L0, g, damping;
+let theta, omega;
+let x, v;
+let dt = 0.02;
+let timer;
+
+const origin = { x: 250, y: 50 };
+
+function reset() {
+    clearInterval(timer);
+
+    m = parseFloat(document.getElementById("m").value);
+    k = parseFloat(document.getElementById("k").value);
+    L0 = parseFloat(document.getElementById("L0").value);
+    g = parseFloat(document.getElementById("g").value);
+    damping = parseFloat(document.getElementById("damping").value);
+
+    theta = parseFloat(document.getElementById("theta0").value) * Math.PI / 180;
+    omega = 0;
+
+    x = parseFloat(document.getElementById("x0").value);
+    v = 0;
+
+    start();
+}
+
+function update() {
+    // Ecuațiile de mișcare (aprox. pendul elastic)
+    let Fspring = -k * x;
+    let Fr = m * (L0 + x) * omega * omega;
+    let ax = (Fspring + Fr - m * g * Math.cos(theta)) / m - damping * v;
+
+    let atheta = -(g / (L0 + x)) * Math.sin(theta) - damping * omega;
+
+    v += ax * dt;
+    x += v * dt;
+
+    omega += atheta * dt;
+    theta += omega * dt;
+
+    draw();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let L = L0 + x;
+    let px = origin.x + L * Math.sin(theta);
+    let py = origin.y + L * Math.cos(theta);
+
+    // arc
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.lineTo(px, py);
+    ctx.strokeStyle = "#007bff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // masă
+    ctx.beginPath();
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff4d4d";
+    ctx.fill();
+    ctx.strokeStyle = "#b30000";
+    ctx.stroke();
+}
+
+function start() {
+    timer = setInterval(update, dt * 1000);
+}
+
+reset();
+</script>
+
+</body>
+</html>
